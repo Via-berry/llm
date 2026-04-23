@@ -8,34 +8,28 @@ function ToolsConfig({ tools, onAdd, onEdit, onDelete, disabled }) {
     name: '',
     description: '',
     api_url: '',
-    parameters: [{ name: '', type: 'string', description: '', required: true }],
+    parameters: `{
+  "type": "object",
+  "properties": {
+    "date_from": {
+      "type": "string",
+      "description": "开始日期，格式YYYY-MM-DD"
+    },
+    "date_to": {
+      "type": "string",
+      "description": "结束日期，格式YYYY-MM-DD"
+    },
+    "category": {
+      "type": "string",
+      "description": "商品分类"
+    }
+  },
+  "required": ["date_from", "date_to"]
+}`,
     headers: '{}',
     response_key_mapping: '{}',
   });
   const [errors, setErrors] = useState({});
-
-  const handleAddParam = () => {
-    setFormData({
-      ...formData,
-      parameters: [
-        ...formData.parameters,
-        { name: '', type: 'string', description: '', required: true },
-      ],
-    });
-  };
-
-  const handleRemoveParam = (index) => {
-    setFormData({
-      ...formData,
-      parameters: formData.parameters.filter((_, i) => i !== index),
-    });
-  };
-
-  const handleParamChange = (index, field, value) => {
-    const newParams = [...formData.parameters];
-    newParams[index] = { ...newParams[index], [field]: value };
-    setFormData({ ...formData, parameters: newParams });
-  };
 
   const parseJsonField = (value, fieldName) => {
     if (!value || value.trim() === '') return null;
@@ -53,8 +47,18 @@ function ToolsConfig({ tools, onAdd, onEdit, onDelete, disabled }) {
     if (!formData.description.trim()) newErrors.description = '请输入工具描述';
     if (!formData.api_url.trim()) newErrors.api_url = '请输入 API 地址';
 
-    // Parameters are optional - allow empty parameters for tools that don't need any
-    const validParams = formData.parameters.filter(p => p.name.trim());
+    // Validate parameters JSON Schema
+    if (formData.parameters && formData.parameters.trim()) {
+      try {
+        const parsed = JSON.parse(formData.parameters);
+        // Basic schema validation
+        if (!parsed.type) {
+          newErrors.parameters = 'JSON Schema 必须包含 type 字段';
+        }
+      } catch (e) {
+        newErrors.parameters = `参数 JSON Schema 格式错误: ${e.message}`;
+      }
+    }
 
     // Validate JSON fields
     if (formData.headers && formData.headers.trim()) {
@@ -80,15 +84,16 @@ function ToolsConfig({ tools, onAdd, onEdit, onDelete, disabled }) {
     e.preventDefault();
     if (!validateForm()) return;
 
-    // Only include parameters that have a name
-    const cleanParams = formData.parameters
-      .filter(p => p.name.trim())
-      .map(p => ({
-        name: p.name.trim(),
-        type: p.type,
-        description: p.description.trim(),
-        required: p.required,
-      }));
+    // Parse parameters JSON Schema
+    let parameters = null;
+    if (formData.parameters && formData.parameters.trim()) {
+      try {
+        parameters = JSON.parse(formData.parameters);
+      } catch (e) {
+        setErrors({ ...errors, parameters: `参数 JSON Schema 格式错误: ${e.message}` });
+        return;
+      }
+    }
 
     const headers = parseJsonField(formData.headers, 'headers');
     const responseKeyMapping = parseJsonField(formData.response_key_mapping, 'response_key_mapping');
@@ -97,7 +102,7 @@ function ToolsConfig({ tools, onAdd, onEdit, onDelete, disabled }) {
       name: formData.name.trim(),
       description: formData.description.trim(),
       api_url: formData.api_url.trim(),
-      parameters: cleanParams, // Can be empty array for tools without parameters
+      parameters,
       headers,
       response_key_mapping: responseKeyMapping,
     };
@@ -118,7 +123,7 @@ function ToolsConfig({ tools, onAdd, onEdit, onDelete, disabled }) {
       name: tool.name || '',
       description: tool.description || '',
       api_url: tool.api_url || '',
-      parameters: tool.parameters?.length > 0 ? tool.parameters : [{ name: '', type: 'string', description: '', required: true }],
+      parameters: tool.parameters ? JSON.stringify(tool.parameters, null, 2) : '',
       headers: tool.headers ? JSON.stringify(tool.headers, null, 2) : '{}',
       response_key_mapping: tool.response_key_mapping ? JSON.stringify(tool.response_key_mapping, null, 2) : '{}',
     });
@@ -132,7 +137,20 @@ function ToolsConfig({ tools, onAdd, onEdit, onDelete, disabled }) {
       name: '',
       description: '',
       api_url: '',
-      parameters: [{ name: '', type: 'string', description: '', required: true }],
+      parameters: `{
+  "type": "object",
+  "properties": {
+    "field1": {
+      "type": "string",
+      "description": "字段1描述"
+    },
+    "field2": {
+      "type": "number",
+      "description": "字段2描述"
+    }
+  },
+  "required": []
+}`,
       headers: '{}',
       response_key_mapping: '{}',
     });
@@ -180,7 +198,11 @@ function ToolsConfig({ tools, onAdd, onEdit, onDelete, disabled }) {
               </div>
               <div className="tool-desc">{tool.description}</div>
               <div className="tool-params">
-                参数: {tool.parameters?.map(p => p.name).join(', ') || '无'}
+                参数: {tool.parameters && typeof tool.parameters === 'object'
+                  ? (Array.isArray(tool.parameters)
+                      ? tool.parameters.map(p => p.name).join(', ')
+                      : Object.keys(tool.parameters.properties || {}).join(', '))
+                  : '无'}
               </div>
             </div>
             <button
@@ -282,53 +304,48 @@ function ToolsConfig({ tools, onAdd, onEdit, onDelete, disabled }) {
             </div>
 
             <div className="form-group">
-              <div className="params-header">
-                <label>参数定义</label>
-                <button type="button" className="btn-add-param" onClick={handleAddParam}>
-                  + 添加参数
-                </button>
-              </div>
+              <label>参数定义 (JSON Schema)</label>
+              <textarea
+                value={formData.parameters}
+                onChange={(e) => {
+                  setFormData({ ...formData, parameters: e.target.value });
+                  if (errors.parameters) {
+                    const newErrors = { ...errors };
+                    delete newErrors.parameters;
+                    setErrors(newErrors);
+                  }
+                }}
+                placeholder={`{
+  "type": "object",
+  "properties": {
+    "field1": {
+      "type": "string",
+      "description": "字段1描述"
+    }
+  },
+  "required": []
+}`}
+                rows={12}
+                className="param-schema"
+              />
               {errors.parameters && <span className="error">{errors.parameters}</span>}
-
-              <div className="params-list">
-                {formData.parameters.map((param, index) => (
-                  <div key={index} className="param-item">
-                    <input
-                      type="text"
-                      value={param.name}
-                      onChange={(e) => handleParamChange(index, 'name', e.target.value)}
-                      placeholder="参数名"
-                      className="param-name"
-                    />
-                    <select
-                      value={param.type}
-                      onChange={(e) => handleParamChange(index, 'type', e.target.value)}
-                      className="param-type"
-                    >
-                      <option value="string">字符串</option>
-                      <option value="number">数字</option>
-                      <option value="boolean">布尔值</option>
-                      <option value="object">对象</option>
-                      <option value="array">数组</option>
-                    </select>
-                    <input
-                      type="text"
-                      value={param.description}
-                      onChange={(e) => handleParamChange(index, 'description', e.target.value)}
-                      placeholder="参数描述"
-                      className="param-desc"
-                    />
-                    <button
-                      type="button"
-                      className="btn-remove-param"
-                      onClick={() => handleRemoveParam(index)}
-                    >
-                      &times;
-                    </button>
-                  </div>
-                ))}
-              </div>
-              <span className="hint">定义工具 API 所需的参数，大模型会根据用户输入自动填充</span>
+              <span className="hint">
+                使用 JSON Schema 格式定义参数，支持嵌套对象。例如：
+                <pre className="schema-example">{`{
+  "type": "object",
+  "properties": {
+    "filters": {
+      "type": "object",
+      "properties": {
+        "date_from": {"type": "string", "description": "开始日期"},
+        "date_to": {"type": "string", "description": "结束日期"}
+      }
+    },
+    "page": {"type": "number", "description": "页码"}
+  },
+  "required": ["filters"]
+}`}</pre>
+              </span>
             </div>
 
             <div className="form-actions">

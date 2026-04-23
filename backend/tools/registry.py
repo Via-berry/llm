@@ -1,5 +1,6 @@
 from langchain_core.tools import tool
 from typing import Callable, Optional, Dict, Any
+from pydantic import BaseModel, Field, create_model
 import aiohttp
 import json
 
@@ -7,16 +8,17 @@ import json
 class DynamicTool:
     """A dynamically created tool from user configuration."""
 
-    def __init__(self, name: str, description: str, api_url: str, parameters: list,
+    def __init__(self, name: str, description: str, api_url: str, parameters: Optional[Dict] = None,
                  headers: Optional[Dict[str, str]] = None,
                  response_key_mapping: Optional[Dict[str, str]] = None):
         self.name = name
         self.description = description
         self.api_url = api_url
-        self.parameters = parameters
+        self.parameters = parameters  # JSON Schema format
         self.headers = headers or {}
         self.response_key_mapping = response_key_mapping or {}
         self._func = None
+        self._schema_model = None
 
     def _apply_response_mapping(self, result: Any) -> Any:
         """Apply response key mapping to transform result keys."""
@@ -31,17 +33,65 @@ class DynamicTool:
             return mapped if mapped else result
         return result
 
+    def _create_schema_model(self) -> Optional[type[BaseModel]]:
+        """Create a Pydantic model from JSON Schema parameters."""
+        if not self.parameters or not isinstance(self.parameters, dict):
+            return None
+
+        schema = self.parameters
+        properties = schema.get('properties', {})
+        required = schema.get('required', [])
+
+        if not properties:
+            return None
+
+        type_mapping = {
+            'string': str,
+            'number': float,
+            'integer': int,
+            'boolean': bool,
+            'object': dict,
+            'array': list,
+        }
+
+        model_fields = {}
+        for prop_name, prop_def in properties.items():
+            prop_type = prop_def.get('type', 'string')
+            description = prop_def.get('description', '')
+            python_type = type_mapping.get(prop_type, str)
+            is_required = prop_name in required
+            default = ... if is_required else None
+            model_fields[prop_name] = (python_type, Field(default=default, description=description))
+
+        if not model_fields:
+            return None
+
+        self._schema_model = create_model(
+            f"{self.name}Schema",
+            **model_fields
+        )
+        return self._schema_model
+
     def to_langchain_tool(self) -> Callable:
-        """Convert this config to a LangChain tool."""
-        # Create the function with proper docstring for LangChain's @tool decorator
+        """Convert this config to a LangChain tool using JSON Schema."""
         func_description = self.description
 
-        @tool
-        def dynamic_tool_func(**kwargs) -> str:
-            """{func_description}"""
-            return self._execute_sync(**kwargs)
+        # Create schema model from JSON Schema
+        schema_model = self._create_schema_model()
+
+        if schema_model:
+            @tool(args_schema=schema_model)
+            def dynamic_tool_func(**kwargs) -> str:
+                """{func_description}"""
+                return self._execute_sync(**kwargs)
+        else:
+            @tool
+            def dynamic_tool_func(**kwargs) -> str:
+                """{func_description}"""
+                return self._execute_sync(**kwargs)
 
         dynamic_tool_func.name = self.name
+        dynamic_tool_func.description = func_description
 
         self._func = dynamic_tool_func
         return dynamic_tool_func
@@ -71,7 +121,7 @@ class DynamicTool:
             return json.dumps({"error": str(e)}, ensure_ascii=False)
 
 
-def create_tool_from_config(name: str, description: str, api_url: str, parameters: list,
+def create_tool_from_config(name: str, description: str, api_url: str, parameters: Optional[Dict] = None,
                             headers: Optional[Dict[str, str]] = None,
                             response_key_mapping: Optional[Dict[str, str]] = None) -> DynamicTool:
     """Factory function to create a DynamicTool from config."""
@@ -81,7 +131,7 @@ def create_tool_from_config(name: str, description: str, api_url: str, parameter
     )
 
 
-def create_langchain_tool_from_config(name: str, description: str, api_url: str, parameters: list,
+def create_langchain_tool_from_config(name: str, description: str, api_url: str, parameters: Optional[Dict] = None,
                                        headers: Optional[Dict[str, str]] = None,
                                        response_key_mapping: Optional[Dict[str, str]] = None) -> Callable:
     """Create a LangChain tool from user configuration."""

@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, Any
 from datetime import datetime
 
 
@@ -39,16 +39,16 @@ class ToolConfigCreate(BaseModel):
     name: str
     description: str
     api_url: str
-    parameters: list  # [{"name": "param1", "type": "string", "description": "..."}]
-    headers: Optional[dict] = None  # {"Content-Type": "application/json"}
-    response_key_mapping: Optional[dict] = None  # {"code": "状态码", "data": "返回数据"}
+    parameters: Optional[Any] = None  # 支持旧格式 list 或新格式 dict (JSON Schema)
+    headers: Optional[dict] = None
+    response_key_mapping: Optional[dict] = None
 
 
 class ToolConfigUpdate(BaseModel):
     name: Optional[str] = None
     description: Optional[str] = None
     api_url: Optional[str] = None
-    parameters: Optional[list] = None
+    parameters: Optional[Any] = None
     headers: Optional[dict] = None
     response_key_mapping: Optional[dict] = None
 
@@ -58,7 +58,7 @@ class ToolConfigResponse(BaseModel):
     name: str
     description: str
     api_url: str
-    parameters: list
+    parameters: Optional[Any] = None
     headers: Optional[dict] = None
     response_key_mapping: Optional[dict] = None
     created_at: datetime
