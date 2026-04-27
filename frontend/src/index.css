@@ -104,3 +104,31 @@ input:focus, textarea:focus {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Mobile styles */
+@media screen and (max-width: 768px) {
+  :root {
+    --sidebar-width: 100%;
+    --config-panel-width: 100%;
+  }
+
+  body {
+    font-size: 15px;
+  }
+
+  /* Prevent horizontal scroll */
+  html, body {
+    overflow-x: hidden;
+  }
+
+  /* Larger touch targets */
+  button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  input, textarea {
+    font-size: 16px; /* Prevent zoom on iOS */
+    padding: 12px 14px;
+  }
+}

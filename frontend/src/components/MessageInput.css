@@ -51,3 +51,23 @@
   background: var(--bg-tertiary);
   color: var(--text-muted);
 }
+
+/* Mobile styles */
+@media screen and (max-width: 768px) {
+  .message-input {
+    padding: 12px 16px;
+  }
+
+  .message-input textarea {
+    padding: 14px 16px;
+    font-size: 16px; /* Prevent zoom on iOS */
+    border-radius: 24px;
+    max-height: 120px;
+  }
+
+  .message-input button {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+  }
+}

@@ -321,3 +321,41 @@
   white-space: pre-wrap;
   color: var(--text-secondary);
 }
+
+/* Mobile styles */
+@media screen and (max-width: 768px) {
+  .tools-config {
+    gap: 12px;
+  }
+
+  .tool-item {
+    padding: 14px;
+  }
+
+  .tool-form {
+    padding: 20px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    max-height: 85vh;
+  }
+
+  .tool-form-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .form-actions {
+    position: sticky;
+    bottom: 0;
+    background: var(--bg-secondary);
+    padding-top: 16px;
+    margin-top: 16px;
+  }
+
+  .tool-form textarea {
+    min-height: 100px;
+  }
+
+  .schema-example {
+    display: none; /* Hide example on mobile to save space */
+  }
+}

@@ -21,13 +21,15 @@ function ChatWindow({
   onModelDelete,
   onToolAdd,
   onToolEdit,
-  onToolDelete
+  onToolDelete,
+  onMobileMenuClick
 }) {
   const [activeTab, setActiveTab] = useState('model');
   const [streamingContent, setStreamingContent] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
   const [localMessages, setLocalMessages] = useState([]);
   const [toolCallName, setToolCallName] = useState(null);
+  const [configPanelOpen, setConfigPanelOpen] = useState(false);
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
@@ -130,19 +132,27 @@ function ChatWindow({
 
   return (
     <div className="chat-window">
-      <div className="config-panel">
+      {/* Mobile config overlay */}
+      <div
+        className={`mobile-config-overlay ${configPanelOpen ? 'visible' : ''}`}
+        onClick={() => setConfigPanelOpen(false)}
+      />
+
+      {/* Config panel - slides up as bottom sheet on mobile */}
+      <div className={`config-panel ${configPanelOpen ? 'mobile-open' : ''}`}>
+        <div className="config-panel-handle" onClick={() => setConfigPanelOpen(false)} />
         <div className="tabs">
           <button
             className={`tab ${activeTab === 'model' ? 'active' : ''}`}
             onClick={() => setActiveTab('model')}
           >
-            大模型配置
+            大模型
           </button>
           <button
             className={`tab ${activeTab === 'tools' ? 'active' : ''}`}
             onClick={() => setActiveTab('tools')}
           >
-            Tools 配置
+            工具
           </button>
         </div>
 
@@ -171,7 +181,20 @@ function ChatWindow({
         {currentConversation ? (
           <>
             <div className="chat-header">
+              <button className="mobile-menu-btn" onClick={onMobileMenuClick}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <line x1="3" y1="12" x2="21" y2="12"></line>
+                  <line x1="3" y1="6" x2="21" y2="6"></line>
+                  <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+              </button>
               <h3>{currentConversation.title}</h3>
+              <button className="mobile-config-btn" onClick={() => setConfigPanelOpen(true)}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+              </button>
             </div>
             <MessageList
               messages={allMessages}
@@ -198,13 +221,22 @@ function ChatWindow({
           </>
         ) : (
           <div className="no-conversation">
+            <div className="no-conversation-header">
+              <button className="mobile-menu-btn" onClick={onMobileMenuClick}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <line x1="3" y1="12" x2="21" y2="12"></line>
+                  <line x1="3" y1="6" x2="21" y2="6"></line>
+                  <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+              </button>
+            </div>
             <div className="no-conversation-icon">
               <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
               </svg>
             </div>
             <h3>开始新对话</h3>
-            <p>点击左侧「新建对话」开始聊天</p>
+            <p>点击左上角菜单新建对话</p>
           </div>
         )}
       </div>

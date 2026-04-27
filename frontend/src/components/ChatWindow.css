@@ -58,11 +58,40 @@
   padding: 16px 20px;
   border-bottom: 1px solid var(--border);
   background: var(--bg-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .chat-header h3 {
   font-size: 16px;
   font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mobile-menu-btn {
+  display: none;
+  padding: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: var(--radius);
+}
+
+.mobile-menu-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.mobile-config-btn {
+  display: none;
+  padding: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: var(--radius);
+}
+
+.mobile-config-btn:hover {
+  background: var(--bg-hover);
   color: var(--text-primary);
 }
 
@@ -131,4 +160,96 @@
 
 .tool-call-indicator {
   color: var(--warning, #f59e0b);
+}
+
+/* Mobile config panel - bottom sheet style */
+@media screen and (max-width: 768px) {
+  .chat-window {
+    position: relative;
+  }
+
+  .config-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    min-width: unset;
+    height: 70vh;
+    max-height: 80vh;
+    border-right: none;
+    border-top: 1px solid var(--border);
+    border-radius: 20px 20px 0 0;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+    z-index: 200;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
+  }
+
+  .config-panel.mobile-open {
+    transform: translateY(0);
+  }
+
+  .config-panel-handle {
+    display: block;
+    width: 40px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 12px auto;
+  }
+
+  .tabs {
+    padding: 0 16px;
+  }
+
+  .tab {
+    padding: 12px 8px;
+    font-size: 13px;
+  }
+
+  .tab-content {
+    padding: 12px;
+  }
+
+  .chat-header {
+    padding: 12px 16px;
+  }
+
+  .no-conversation-header {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    z-index: 10;
+  }
+
+  .no-conversation-header .mobile-menu-btn {
+    display: flex;
+  }
+
+  .no-conversation {
+    padding-top: 60px;
+  }
+
+  .mobile-menu-btn,
+  .mobile-config-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mobile-config-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 199;
+  }
+
+  .mobile-config-overlay.visible {
+    display: block;
+  }
 }

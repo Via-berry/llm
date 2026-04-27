@@ -7,12 +7,14 @@ function Sidebar({
   currentConversation,
   onNewConversation,
   onSelectConversation,
-  onDeleteConversation
+  onDeleteConversation,
+  mobileOpen,
+  onMobileClose
 }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   return (
-    <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''}`}>
+    <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`}>
       <div className="sidebar-header">
         <h2>对话历史</h2>
         <button

@@ -11,3 +11,19 @@
   flex-direction: column;
   overflow: hidden;
 }
+
+/* Mobile layout */
+@media screen and (max-width: 768px) {
+  .layout {
+    position: relative;
+  }
+
+  .main-content {
+    width: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+}

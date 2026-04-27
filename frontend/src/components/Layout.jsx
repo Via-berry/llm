@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Sidebar from './Sidebar.jsx';
 import ChatWindow from './ChatWindow.jsx';
 import './Layout.css';
@@ -24,14 +24,28 @@ function Layout({
   streaming,
   isLoading
 }) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const handleSelectConversation = (conv) => {
+    onSelectConversation(conv);
+    setSidebarOpen(false);
+  };
+
   return (
     <div className="layout">
+      {/* Mobile sidebar overlay */}
+      <div
+        className={`sidebar-overlay ${sidebarOpen ? 'visible' : ''}`}
+        onClick={() => setSidebarOpen(false)}
+      />
       <Sidebar
         conversations={conversations}
         currentConversation={currentConversation}
         onNewConversation={onNewConversation}
-        onSelectConversation={onSelectConversation}
+        onSelectConversation={handleSelectConversation}
         onDeleteConversation={onDeleteConversation}
+        mobileOpen={sidebarOpen}
+        onMobileClose={() => setSidebarOpen(false)}
       />
       <div className="main-content">
         <ChatWindow
@@ -50,6 +64,7 @@ function Layout({
           onToolAdd={onToolAdd}
           onToolEdit={onToolEdit}
           onToolDelete={onToolDelete}
+          onMobileMenuClick={() => setSidebarOpen(true)}
         />
       </div>
     </div>

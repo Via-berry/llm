@@ -238,3 +238,39 @@
 .message-text em {
   font-style: italic;
 }
+
+/* Mobile styles */
+@media screen and (max-width: 768px) {
+  .message-list {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .message {
+    max-width: 90%;
+  }
+
+  .message-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .message-text {
+    padding: 10px 14px;
+    font-size: 15px;
+  }
+
+  .message-text table {
+    font-size: 12px;
+  }
+
+  .message-text th,
+  .message-text td {
+    padding: 6px 8px;
+  }
+
+  .loading-indicator {
+    padding: 10px;
+    font-size: 13px;
+  }
+}

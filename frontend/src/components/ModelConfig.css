@@ -314,3 +314,33 @@
 .btn-delete:hover {
   background: var(--danger-hover);
 }
+
+/* Mobile styles */
+@media screen and (max-width: 768px) {
+  .model-config {
+    gap: 16px;
+  }
+
+  .model-item {
+    padding: 14px;
+  }
+
+  .model-form {
+    padding: 20px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    max-height: 85vh;
+  }
+
+  .form-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .form-actions {
+    position: sticky;
+    bottom: 0;
+    background: var(--bg-secondary);
+    padding-top: 16px;
+    margin-top: 16px;
+  }
+}
