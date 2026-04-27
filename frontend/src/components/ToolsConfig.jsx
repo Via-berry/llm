@@ -196,14 +196,7 @@ function ToolsConfig({ tools, onAdd, onEdit, onDelete, disabled }) {
                 {tool.headers && <span className="tool-badge">Headers</span>}
                 {tool.response_key_mapping && <span className="tool-badge">映射</span>}
               </div>
-              <div className="tool-desc">{tool.description}</div>
-              <div className="tool-params">
-                参数: {tool.parameters && typeof tool.parameters === 'object'
-                  ? (Array.isArray(tool.parameters)
-                      ? tool.parameters.map(p => p.name).join(', ')
-                      : Object.keys(tool.parameters.properties || {}).join(', '))
-                  : '无'}
-              </div>
+              <div className="tool-desc" title={tool.description}>{tool.description}</div>
             </div>
             <button
               className="btn-delete-tool"
